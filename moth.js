@@ -1,5 +1,6 @@
-/* Lightweight pure CSS/SVG origami paper crane, flowers & falling petals.
+/* Lightweight pure CSS/SVG yellow & white origami paper crane + origami bamboo branches.
  * Zero <canvas>, zero requestAnimationFrame loop, zero GPU blur/drop-shadow filters.
+ * Branch dip animations are phase-synced to the crane's flight cycle so it visibly perches & bounces them.
  */
 (function () {
   const fullMode = document.body && document.body.dataset.habitat === "full";
@@ -20,39 +21,121 @@
       .origami-lane:not(.is-full) { display: none; }
     }
 
-    /* --- Yellow & white origami crane (pure transform keyframes for Safari compatibility) --- */
+    /* --- Origami bamboo branches (phase-synced to crane landing) --- */
+    .origami-branch {
+      position: absolute;
+      transform-origin: 0% 50%;
+    }
+    .origami-branch.from-right {
+      transform-origin: 100% 50%;
+    }
+
+    ${
+      fullMode
+        ? `
+    .branch-a {
+      left: 0;
+      top: 22vh;
+      animation: branch-dip-full-a 36s ease-in-out infinite;
+    }
+    .branch-b {
+      right: 0;
+      top: 52vh;
+      animation: branch-dip-full-b 36s ease-in-out infinite;
+    }
+    @keyframes branch-dip-full-a {
+      0%, 16%   { transform: rotate(-1.2deg); }
+      20%       { transform: rotate(5.2deg); }   /* crane lands */
+      23%       { transform: rotate(2.8deg); }   /* spring settle */
+      30%       { transform: rotate(3.6deg); }   /* resting */
+      33%       { transform: rotate(-2.8deg); }  /* takeoff rebound */
+      38%, 68%  { transform: rotate(1.1deg); }
+      100%      { transform: rotate(-1.2deg); }
+    }
+    @keyframes branch-dip-full-b {
+      0%, 56%   { transform: rotate(1.2deg); }
+      60%       { transform: rotate(-5.2deg); }  /* crane lands (mirrored origin) */
+      63%       { transform: rotate(-2.8deg); }
+      70%       { transform: rotate(-3.5deg); }
+      73%       { transform: rotate(2.6deg); }   /* takeoff rebound */
+      78%, 100% { transform: rotate(1.2deg); }
+    }
+    `
+        : `
+    .branch-a {
+      left: 0;
+      top: 22vh;
+      animation: branch-dip-side-a 24s ease-in-out infinite;
+    }
+    .branch-b {
+      left: 0;
+      top: 62vh;
+      animation: branch-dip-side-b 24s ease-in-out infinite;
+    }
+    @keyframes branch-dip-side-a {
+      0%, 16%   { transform: rotate(-1.2deg); }
+      20%       { transform: rotate(5deg); }     /* crane lands */
+      23%       { transform: rotate(2.6deg); }
+      32%       { transform: rotate(3.4deg); }
+      35%       { transform: rotate(-2.6deg); }  /* takeoff rebound */
+      40%, 100% { transform: rotate(-1.2deg); }
+    }
+    @keyframes branch-dip-side-b {
+      0%, 56%   { transform: rotate(-1deg); }
+      60%       { transform: rotate(5deg); }     /* crane lands */
+      63%       { transform: rotate(2.5deg); }
+      72%       { transform: rotate(3.2deg); }
+      75%       { transform: rotate(-2.5deg); }  /* takeoff rebound */
+      80%, 100% { transform: rotate(-1deg); }
+    }
+    `
+    }
+
+    /* --- Yellow & white origami crane (pure transform keyframes) --- */
     .origami-crane {
       position: absolute;
       top: 0;
       left: 0;
-      width: 60px;
-      height: 50px;
-      margin: -25px 0 0 -30px;
-      animation: ${fullMode ? "crane-flight-full 38s" : "crane-flight-side 24s"} ease-in-out infinite;
+      width: 62px;
+      height: 52px;
+      margin: -26px 0 0 -31px;
+      animation: ${fullMode ? "crane-flight-full 36s" : "crane-flight-side 24s"} ease-in-out infinite;
     }
 
     @keyframes crane-flight-side {
-      0%   { transform: translate3d(88px, 14vh, 0) scaleX(1) rotate(8deg); }
-      20%  { transform: translate3d(146px, 28vh, 0) scaleX(1) rotate(12deg); }
-      28%  { transform: translate3d(132px, 31vh, 0) scaleX(-1) rotate(-4deg); } /* pause near bloom */
-      48%  { transform: translate3d(58px, 50vh, 0) scaleX(-1) rotate(-10deg); }
-      62%  { transform: translate3d(142px, 68vh, 0) scaleX(1) rotate(6deg); }
-      70%  { transform: translate3d(136px, 70vh, 0) scaleX(1) rotate(-3deg); } /* pause */
-      86%  { transform: translate3d(68px, 42vh, 0) scaleX(-1) rotate(-12deg); }
-      100% { transform: translate3d(88px, 14vh, 0) scaleX(1) rotate(8deg); }
+      0%   { transform: translate3d(150px, 9vh, 0) scaleX(-1) rotate(8deg); }
+      16%  { transform: translate3d(118px, 20vh, 0) scaleX(-1) rotate(4deg); }
+      20%  { transform: translate3d(114px, calc(22vh + 16px), 0) scaleX(-1) rotate(0deg); }  /* lands on branch A */
+      26%  { transform: translate3d(114px, calc(22vh + 12px), 0) scaleX(1) rotate(-3deg); }  /* turns to look around */
+      32%  { transform: translate3d(114px, calc(22vh + 14px), 0) scaleX(1) rotate(0deg); }
+      35%  { transform: translate3d(134px, calc(22vh - 4px), 0) scaleX(1) rotate(-14deg); }  /* takeoff */
+      48%  { transform: translate3d(160px, 44vh, 0) scaleX(-1) rotate(10deg); }
+      58%  { transform: translate3d(122px, calc(62vh + 6px), 0) scaleX(-1) rotate(4deg); }
+      60%  { transform: translate3d(116px, calc(62vh + 16px), 0) scaleX(-1) rotate(0deg); }  /* lands on branch B */
+      66%  { transform: translate3d(116px, calc(62vh + 12px), 0) scaleX(1) rotate(-4deg); }  /* looks around */
+      72%  { transform: translate3d(116px, calc(62vh + 14px), 0) scaleX(1) rotate(0deg); }
+      75%  { transform: translate3d(136px, calc(62vh - 6px), 0) scaleX(1) rotate(-12deg); }  /* takeoff */
+      88%  { transform: translate3d(78px, 38vh, 0) scaleX(-1) rotate(-10deg); }
+      100% { transform: translate3d(150px, 9vh, 0) scaleX(-1) rotate(8deg); }
     }
 
     @keyframes crane-flight-full {
-      0%   { transform: translate3d(10vw, 26vh, 0) scaleX(1) rotate(6deg); }
-      14%  { transform: translate3d(16vw, 48vh, 0) scaleX(1) rotate(12deg); }
-      22%  { transform: translate3d(14vw, 66vh, 0) scaleX(-1) rotate(-4deg); } /* pause near left bloom */
-      38%  { transform: translate3d(44vw, 80vh, 0) scaleX(1) rotate(4deg); }
-      46%  { transform: translate3d(52vw, 76vh, 0) scaleX(1) rotate(-3deg); } /* pause below content */
-      62%  { transform: translate3d(82vw, 64vh, 0) scaleX(1) rotate(-10deg); }
-      74%  { transform: translate3d(88vw, 32vh, 0) scaleX(-1) rotate(-8deg); }
-      82%  { transform: translate3d(85vw, 24vh, 0) scaleX(-1) rotate(2deg); } /* pause near right bloom */
-      92%  { transform: translate3d(50vw, 84vh, 0) scaleX(-1) rotate(6deg); }
-      100% { transform: translate3d(10vw, 26vh, 0) scaleX(1) rotate(6deg); }
+      0%   { transform: translate3d(14vw, 10vh, 0) scaleX(-1) rotate(8deg); }
+      16%  { transform: translate3d(132px, 20vh, 0) scaleX(-1) rotate(5deg); }
+      20%  { transform: translate3d(126px, calc(22vh + 16px), 0) scaleX(-1) rotate(0deg); }      /* lands on left branch */
+      25%  { transform: translate3d(126px, calc(22vh + 12px), 0) scaleX(1) rotate(-3deg); }       /* looks right */
+      30%  { transform: translate3d(126px, calc(22vh + 14px), 0) scaleX(1) rotate(0deg); }
+      33%  { transform: translate3d(154px, calc(22vh - 10px), 0) scaleX(1) rotate(-12deg); }      /* takeoff */
+      45%  { transform: translate3d(16vw, 76vh, 0) scaleX(1) rotate(8deg); }
+      52%  { transform: translate3d(56vw, 80vh, 0) scaleX(1) rotate(-4deg); }
+      58%  { transform: translate3d(calc(100vw - 134px), calc(52vh + 4px), 0) scaleX(1) rotate(-6deg); }
+      60%  { transform: translate3d(calc(100vw - 126px), calc(52vh + 16px), 0) scaleX(1) rotate(0deg); }  /* lands on right branch */
+      65%  { transform: translate3d(calc(100vw - 126px), calc(52vh + 12px), 0) scaleX(-1) rotate(-3deg); }/* looks left */
+      70%  { transform: translate3d(calc(100vw - 126px), calc(52vh + 14px), 0) scaleX(-1) rotate(0deg); }
+      73%  { transform: translate3d(calc(100vw - 156px), calc(52vh - 10px), 0) scaleX(-1) rotate(-12deg); }/* takeoff */
+      86%  { transform: translate3d(52vw, 82vh, 0) scaleX(-1) rotate(4deg); }
+      95%  { transform: translate3d(12vw, 48vh, 0) scaleX(-1) rotate(-10deg); }
+      100% { transform: translate3d(14vw, 10vh, 0) scaleX(-1) rotate(8deg); }
     }
 
     .crane-wing-front {
@@ -72,43 +155,32 @@
       to   { transform: rotate(-11deg) scaleY(0.50); opacity: 0.14; }
     }
 
-    /* --- Static swaying origami flowers --- */
-    .origami-flower {
-      position: absolute;
-      transform-origin: 50% 90%;
-      animation: flower-sway 7s ease-in-out infinite alternate;
-    }
-    @keyframes flower-sway {
-      from { transform: rotate(-3.5deg); }
-      to   { transform: rotate(3.5deg); }
-    }
-
-    /* --- Falling two-tone folded paper petals --- */
-    .origami-petal {
+    /* --- Falling origami bamboo leaves --- */
+    .origami-leaf {
       position: absolute;
       top: -24px;
-      width: 14px;
-      height: 16px;
+      width: 24px;
+      height: 12px;
       opacity: 0;
-      animation: petal-fall linear infinite;
+      animation: leaf-fall linear infinite;
     }
-    @keyframes petal-fall {
+    @keyframes leaf-fall {
       0%   { transform: translate3d(0, 0, 0) rotate(0deg) scaleX(1); opacity: 0; }
       10%  { opacity: 0.85; }
-      50%  { transform: translate3d(24px, 50vh, 0) rotate(160deg) scaleX(0.3); opacity: 0.78; }
-      90%  { opacity: 0.7; }
-      100% { transform: translate3d(-12px, 108vh, 0) rotate(320deg) scaleX(1); opacity: 0; }
+      50%  { transform: translate3d(28px, 50vh, 0) rotate(140deg) scaleX(0.35); opacity: 0.78; }
+      90%  { opacity: 0.68; }
+      100% { transform: translate3d(-14px, 108vh, 0) rotate(280deg) scaleX(1); opacity: 0; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .origami-crane,
       .crane-wing-front,
       .crane-wing-ghost,
-      .origami-flower,
-      .origami-petal {
+      .origami-branch,
+      .origami-leaf {
         animation: none !important;
       }
-      .origami-petal { display: none; }
+      .origami-leaf { display: none; }
     }
   `;
   document.head.appendChild(style);
@@ -117,111 +189,101 @@
   lane.className = fullMode ? "origami-lane is-full" : "origami-lane";
   lane.setAttribute("aria-hidden", "true");
 
-  function flowerSvg(size, lite, mid, shade) {
-    const r = 24;
-    let outer = "";
-    let inner = "";
-    let center = "";
-    const count = 5;
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * 360;
-      const a2 = ((i + 0.5) / count) * 360;
-      outer += `
-        <g transform="rotate(${a})">
-          <polygon points="0,0 -10,-15 0,-26" fill="${lite}"/>
-          <polygon points="0,0 10,-15 0,-26" fill="${shade}"/>
-          <polygon points="0,0 -10,-15 0,-26 10,-15" fill="none" stroke="#493a88" stroke-opacity="0.45" stroke-width="0.7" stroke-linejoin="round"/>
-          <line x1="0" y1="-4" x2="0" y2="-26" stroke="#68203b" stroke-opacity="0.22" stroke-width="0.5"/>
-        </g>`;
-      inner += `
-        <g transform="rotate(${a2})">
-          <polygon points="0,0 -6.5,-9.5 0,-16.5" fill="#fffaf3"/>
-          <polygon points="0,0 6.5,-9.5 0,-16.5" fill="${mid}"/>
-          <polygon points="0,0 -6.5,-9.5 0,-16.5 6.5,-9.5" fill="none" stroke="#493a88" stroke-opacity="0.48" stroke-width="0.6" stroke-linejoin="round"/>
-        </g>`;
-      const c0 = (i / count) * Math.PI * 2;
-      const c1 = ((i + 1) / count) * Math.PI * 2;
-      const cr = 6;
-      center += `<polygon points="0,0 ${(Math.cos(c0) * cr).toFixed(1)},${(Math.sin(c0) * cr).toFixed(1)} ${(Math.cos(c1) * cr).toFixed(1)},${(Math.sin(c1) * cr).toFixed(1)}" fill="${i % 2 === 0 ? "#faeac6" : "#e5c498"}" stroke="#60400f" stroke-opacity="0.35" stroke-width="0.45"/>`;
-    }
+  // Detailed two-tone origami bamboo leaf SVG helper
+  function bambooLeaf(x, y, rot, len, flipY) {
+    const sy = flipY ? -1 : 1;
+    const mid = len * 0.48;
+    const w = len * 0.19;
     return `
-      <svg width="${size}" height="${Math.round(size * 1.45)}" viewBox="-34 -34 68 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="fg-${lite.slice(1)}" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="${mid}" stop-opacity="0.32"/>
-            <stop offset="100%" stop-color="${mid}" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <circle cx="0" cy="0" r="${r * 1.35}" fill="url(#fg-${lite.slice(1)})"/>
-        <polyline points="0,0 3,26 0,56" stroke="#4f6238" stroke-opacity="0.58" stroke-width="1.3" fill="none"/>
-        <g transform="translate(2,28)">
-          <polygon points="0,0 22,-8 10,-0.5" fill="#b6c694" fill-opacity="0.82"/>
-          <polygon points="0,0 22,-8 11,5" fill="#8ea06c" fill-opacity="0.78"/>
-          <polygon points="0,0 22,-8 11,5" fill="none" stroke="#2f4519" stroke-opacity="0.45" stroke-width="0.6"/>
-        </g>
-        ${outer}
-        ${inner}
-        ${center}
+      <g transform="translate(${x},${y}) rotate(${rot}) scale(1,${sy})">
+        <polygon points="0,0 ${mid},${-w} ${len},0" fill="#b9c998"/>
+        <polygon points="0,0 ${mid},${w} ${len},0" fill="#829660"/>
+        <polygon points="0,0 ${mid},${-w} ${len},0 ${mid},${w}" fill="none" stroke="#2f4519" stroke-opacity="0.48" stroke-width="0.6" stroke-linejoin="round"/>
+        <line x1="2" y1="0" x2="${len}" y2="0" stroke="#2f4519" stroke-opacity="0.28" stroke-width="0.45"/>
+      </g>
+    `;
+  }
+
+  // Segmented origami bamboo branch SVG
+  function branchSvg(mirror) {
+    const inner = `
+      <!-- soft sage/amber paper wash behind branch -->
+      <ellipse cx="106" cy="40" rx="88" ry="26" fill="#a2b17f" fill-opacity="0.09"/>
+      <!-- main segmented bamboo stalk extending from edge -->
+      <polygon points="0,36 52,32 52,38 0,43" fill="#a2b17f"/>
+      <polygon points="0,43 52,38 52,41 0,46" fill="#778c56"/>
+      <polygon points="52,32 108,29 108,35 52,38" fill="#b2c290"/>
+      <polygon points="52,38 108,35 108,38 52,41" fill="#7c915b"/>
+      <polygon points="108,29 162,31 162,36 108,35" fill="#b9c998"/>
+      <polygon points="108,35 162,36 162,38 108,38" fill="#829660"/>
+      <!-- crisp node joints -->
+      <line x1="52" y1="30.5" x2="52" y2="42" stroke="#2f4519" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.68"/>
+      <line x1="108" y1="27.5" x2="108" y2="39" stroke="#2f4519" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.65"/>
+      <line x1="162" y1="30" x2="162" y2="38.5" stroke="#2f4519" stroke-width="1.1" stroke-linecap="round" stroke-opacity="0.6"/>
+      <!-- thin outer twig extending past node -->
+      <polyline points="162,34 186,28 198,25" stroke="#4f6238" stroke-width="1.2" stroke-linecap="round" fill="none" stroke-opacity="0.72"/>
+      <!-- secondary fine twig down-left -->
+      <polyline points="52,36 74,50 86,58" stroke="#4f6238" stroke-width="1.1" stroke-linecap="round" fill="none" stroke-opacity="0.68"/>
+      <!-- clustered folded origami bamboo leaves -->
+      ${bambooLeaf(48, 34, -46, 36, false)}
+      ${bambooLeaf(53, 33, -18, 28, true)}
+      ${bambooLeaf(74, 50, 26, 34, false)}
+      ${bambooLeaf(86, 58, 48, 28, true)}
+      ${bambooLeaf(106, 30, -54, 40, false)}
+      ${bambooLeaf(110, 31, -24, 30, true)}
+      ${bambooLeaf(158, 32, -40, 34, false)}
+      ${bambooLeaf(162, 36, 32, 30, true)}
+      ${bambooLeaf(186, 28, -22, 32, false)}
+      ${bambooLeaf(192, 26, 14, 24, true)}
+      <!-- tiny crisp edge stroke on stalk -->
+      <polyline points="0,36 52,32 108,29 162,31" fill="none" stroke="#2f4519" stroke-opacity="0.48" stroke-width="0.65"/>
+      <polyline points="0,46 52,41 108,38 162,38" fill="none" stroke="#2f4519" stroke-opacity="0.48" stroke-width="0.65"/>
+    `;
+    return `
+      <svg width="212" height="86" viewBox="0 0 212 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+        ${mirror ? `<g transform="translate(212,0) scale(-1,1)">${inner}</g>` : inner}
       </svg>
     `;
   }
 
-  function petalSvg(lite, shade) {
-    return `
-      <svg width="14" height="16" viewBox="-7 -8 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="0,-7 -4.5,0 0,6" fill="${lite}"/>
-        <polygon points="0,-7 4.5,0 0,6" fill="${shade}"/>
-        <polygon points="0,-7 -4.5,0 0,6 4.5,0" fill="none" stroke="#493a88" stroke-opacity="0.38" stroke-width="0.5"/>
+  // Mount branches
+  const branchA = document.createElement("div");
+  branchA.className = "origami-branch branch-a";
+  branchA.innerHTML = branchSvg(false);
+  lane.appendChild(branchA);
+
+  const branchB = document.createElement("div");
+  branchB.className = fullMode ? "origami-branch branch-b from-right" : "origami-branch branch-b";
+  branchB.innerHTML = branchSvg(fullMode);
+  lane.appendChild(branchB);
+
+  // Falling folded bamboo leaves
+  const leaves = fullMode
+    ? [
+        { left: "7%",  dur: "17s", delay: "-3s" },
+        { left: "16%", dur: "21s", delay: "-11s" },
+        { left: "84%", dur: "19s", delay: "-6s" },
+        { left: "92%", dur: "23s", delay: "-14s" },
+      ]
+    : [
+        { left: "34px",  dur: "17s", delay: "-2s" },
+        { left: "110px", dur: "21s", delay: "-10s" },
+        { left: "156px", dur: "19s", delay: "-14s" },
+      ];
+
+  leaves.forEach((l) => {
+    const el = document.createElement("div");
+    el.className = "origami-leaf";
+    el.style.left = l.left;
+    el.style.animationDuration = l.dur;
+    el.style.animationDelay = l.delay;
+    el.innerHTML = `
+      <svg width="24" height="12" viewBox="0 0 24 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="0,6 11,1 23,6" fill="#c6d4a8"/>
+        <polygon points="0,6 11,11 23,6" fill="#829660"/>
+        <polygon points="0,6 11,1 23,6 11,11" fill="none" stroke="#2f4519" stroke-opacity="0.45" stroke-width="0.5"/>
       </svg>
     `;
-  }
-
-  const flowers = fullMode
-    ? [
-        { left: "6%",  top: "24%", size: 58, lite: "#fae8d0", mid: "#f3d7aa", shade: "#d6b17f", delay: "0s" },
-        { left: "86%", top: "20%", size: 54, lite: "#f4e1ec", mid: "#dfc1d2", shade: "#bf94ae", delay: "-2s" },
-        { left: "12%", top: "68%", size: 50, lite: "#e2ddf5", mid: "#b0a5dc", shade: "#8c7fc0", delay: "-4s" },
-        { left: "78%", top: "64%", size: 56, lite: "#daf0fa", mid: "#a7d7ee", shade: "#7ab5d4", delay: "-1.5s" },
-        { left: "46%", top: "74%", size: 46, lite: "#f4e1ec", mid: "#dfc1d2", shade: "#bf94ae", delay: "-3s" },
-      ]
-    : [
-        { left: "42px", top: "22%", size: 46, lite: "#fae8d0", mid: "#f3d7aa", shade: "#d6b17f", delay: "0s" },
-        { left: "106px", top: "52%", size: 42, lite: "#f4e1ec", mid: "#dfc1d2", shade: "#bf94ae", delay: "-2.5s" },
-        { left: "56px", top: "76%", size: 48, lite: "#e2ddf5", mid: "#b0a5dc", shade: "#8c7fc0", delay: "-4.5s" },
-      ];
-
-  flowers.forEach((f) => {
-    const el = document.createElement("div");
-    el.className = "origami-flower";
-    el.style.left = f.left;
-    el.style.top = f.top;
-    el.style.animationDelay = f.delay;
-    el.innerHTML = flowerSvg(f.size, f.lite, f.mid, f.shade);
-    lane.appendChild(el);
-  });
-
-  const petals = fullMode
-    ? [
-        { left: "8%",  dur: "15s", delay: "-2s",  lite: "#fae8d0", shade: "#d6b17f" },
-        { left: "18%", dur: "19s", delay: "-9s",  lite: "#f4e1ec", shade: "#bf94ae" },
-        { left: "34%", dur: "22s", delay: "-14s", lite: "#e2ddf5", shade: "#8c7fc0" },
-        { left: "66%", dur: "17s", delay: "-6s",  lite: "#daf0fa", shade: "#7ab5d4" },
-        { left: "82%", dur: "21s", delay: "-11s", lite: "#f4e1ec", shade: "#bf94ae" },
-        { left: "92%", dur: "16s", delay: "-3s",  lite: "#fae8d0", shade: "#d6b17f" },
-      ]
-    : [
-        { left: "30px",  dur: "16s", delay: "-2s",  lite: "#fae8d0", shade: "#d6b17f" },
-        { left: "95px",  dur: "20s", delay: "-9s",  lite: "#f4e1ec", shade: "#bf94ae" },
-        { left: "148px", dur: "18s", delay: "-13s", lite: "#e2ddf5", shade: "#8c7fc0" },
-      ];
-
-  petals.forEach((p) => {
-    const el = document.createElement("div");
-    el.className = "origami-petal";
-    el.style.left = p.left;
-    el.style.animationDuration = p.dur;
-    el.style.animationDelay = p.delay;
-    el.innerHTML = petalSvg(p.lite, p.shade);
     lane.appendChild(el);
   });
 
@@ -229,7 +291,7 @@
   const crane = document.createElement("div");
   crane.className = "origami-crane";
   crane.innerHTML = `
-    <svg width="60" height="50" viewBox="0 0 60 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg width="62" height="52" viewBox="0 0 60 50" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="craneHalo" cx="50%" cy="52%" r="50%">
           <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.72"/>
