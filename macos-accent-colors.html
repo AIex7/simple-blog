@@ -533,15 +533,12 @@
     <main id="top">
       <h1>How to set custom macOS accent colors</h1>
       <p class="lead">
-        macOS ships hidden hardware-matched accent colors for <strong>MacBook Neo</strong> and <strong>iMac</strong> alongside the standard palette.
-        Below are the exact sRGB values queried from macOS 27.3 Light mode, live text and button previews, APCA <code>Lc</code> contrast scores, and standalone Terminal commands.
+        Apple locks the MacBook Neo and iMac accent colors to those machines, but you can turn them on with two <code>defaults</code> commands.
+        I pulled the actual Light mode sRGB values from macOS 27.3 and checked contrast with APCA.
       </p>
 
       <div class="meta-bar">
-        <span><strong>pages:</strong> 2</span>
-        <span><strong>presets:</strong> 18</span>
-        <span><strong>source:</strong> NSColor.controlAccentColor (macOS 27.3)</span>
-        <span><strong>metric:</strong> APCA 0.0.98G-4g</span>
+        <span>macOS 27.3 &middot; Light mode sRGB &middot; APCA Lc</span>
       </div>
 
       <h2 id="macbook-neo">
@@ -837,9 +834,10 @@
 
       <h2 id="apca">apca contrast scale</h2>
       <div class="note-box">
-        <strong>APCA Lc:</strong> <code>Txt D</code> = accent text on <code>#1C1C1E</code> (dark) &middot;
-        <code>Txt L</code> = accent text on <code>#F5F5F7</code> (light) &middot;
-        <code>Btn</code> = auto <strong>(W)</strong>hite or <strong>(D)</strong>ark text chosen by maximizing <code>|Lc|</code>.
+        <code>Txt D</code> = on <code>#1C1C1E</code> &middot;
+        <code>Txt L</code> = on <code>#F5F5F7</code> &middot;
+        <code>Btn</code> = auto (W)hite or (D)ark text, whichever scores higher.
+        <code>imac-purple</code> hits the highest button contrast (92); <code>neo-indigo</code> is softer than it sounds.
         <div class="legend-scale">
           <span class="tag fluent">75+ Fluent</span>
           <span class="tag content">60+ Content</span>
@@ -850,9 +848,9 @@
       </div>
 
       <h2 id="terminal">terminal commands</h2>
-      <p>Run these directly in macOS <strong>Terminal.app</strong> — no helper app required.</p>
+      <p>Paste these into Terminal.</p>
 
-      <h3>macbook neo &amp; imac (hardware enclosure)</h3>
+      <h3>macbook neo &amp; imac</h3>
       <div class="code-wrap">
         <button class="copy-block" type="button" data-copy="defaults write -g NSColorSimulateHardwareAccent -bool YES
 defaults write -g NSColorSimulatedHardwareEnclosureNumber -int 15
@@ -862,11 +860,11 @@ defaults write -g NSColorSimulatedHardwareEnclosureNumber -int 15
 defaults delete -g AppleAccentColor 2&gt;/dev/null || true</pre>
       </div>
       <p>
-        Replace <code>15</code> with: <strong>Neo</strong> <code>15</code> indigo, <code>16</code> citrus, <code>17</code> blush &middot;
-        <strong>iMac</strong> <code>3</code> yellow, <code>4</code> green, <code>5</code> blue, <code>6</code> pink, <code>7</code> purple, <code>8</code> orange.
+        Swap <code>15</code> for: Neo <code>15</code> indigo, <code>16</code> citrus, <code>17</code> blush &middot;
+        iMac <code>3</code> yellow, <code>4</code> green, <code>5</code> blue, <code>6</code> pink, <code>7</code> purple, <code>8</code> orange.
       </p>
 
-      <h3>standard macos accent color</h3>
+      <h3>standard colors</h3>
       <div class="code-wrap">
         <button class="copy-block" type="button" data-copy="defaults delete -g NSColorSimulateHardwareAccent 2>/dev/null || true
 defaults delete -g NSColorSimulatedHardwareEnclosureNumber 2>/dev/null || true
@@ -876,12 +874,12 @@ defaults delete -g NSColorSimulatedHardwareEnclosureNumber 2&gt;/dev/null || tru
 defaults write -g AppleAccentColor -int 4</pre>
       </div>
       <p>
-        Replace <code>4</code> with: <code>-1</code> graphite, <code>0</code> red, <code>1</code> orange, <code>2</code> yellow, <code>3</code> green, <code>4</code> blue, <code>5</code> purple, <code>6</code> pink.
+        Swap <code>4</code> for: <code>-1</code> graphite, <code>0</code> red, <code>1</code> orange, <code>2</code> yellow, <code>3</code> green, <code>4</code> blue, <code>5</code> purple, <code>6</code> pink.
       </p>
 
-      <h2 id="reset">reset &amp; inspect</h2>
+      <h2 id="reset">reset &amp; check</h2>
 
-      <h3>reset to default (multicolor)</h3>
+      <h3>reset to multicolor</h3>
       <div class="code-wrap">
         <button class="copy-block" type="button" data-copy="defaults delete -g NSColorSimulateHardwareAccent 2>/dev/null || true
 defaults delete -g NSColorSimulatedHardwareEnclosureNumber 2>/dev/null || true
@@ -891,7 +889,7 @@ defaults delete -g NSColorSimulatedHardwareEnclosureNumber 2&gt;/dev/null || tru
 defaults delete -g AppleAccentColor 2&gt;/dev/null || true</pre>
       </div>
 
-      <h3>apply changes &amp; check current values</h3>
+      <h3>apply &amp; check</h3>
       <div class="code-wrap">
         <button class="copy-block" type="button" data-copy="killall Dock Finder
 defaults read -g NSColorSimulateHardwareAccent
@@ -905,10 +903,10 @@ defaults read -g NSColorSimulateHardwareAccent
 defaults read -g NSColorSimulatedHardwareEnclosureNumber
 defaults read -g AppleAccentColor</pre>
       </div>
-      <p>Already-open apps pick up the new accent after you quit and reopen them (or log out and back in).</p>
+      <p>Open apps won't switch until you quit and reopen them (or log out).</p>
 
       <div class="note-box info">
-        <strong>note:</strong> the trailing <code>2&gt;/dev/null || true</code> suppresses harmless errors on newer macOS versions when deleting a key that isn't currently set (such as <code>AppleAccentColor</code> while using Multicolor).
+        <code>2&gt;/dev/null || true</code> just hides the error if the key wasn't set.
       </div>
     </main>
 
