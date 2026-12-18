@@ -41,8 +41,8 @@
       will-change: transform;
     }
     .moth-sprite.warm {
-      filter: drop-shadow(0 0 8px rgba(223, 193, 210, 0.78))
-              drop-shadow(0 0 18px rgba(176, 165, 220, 0.45));
+      filter: drop-shadow(0 0 8px rgba(248, 218, 120, 0.80))
+              drop-shadow(0 0 18px rgba(255, 244, 200, 0.58));
     }
     .moth-wings {
       transform-origin: 29px 27px;
@@ -97,44 +97,44 @@
       <svg width="60" height="50" viewBox="0 0 60 50" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <radialGradient id="craneHalo" cx="50%" cy="52%" r="50%">
-            <stop offset="0%" stop-color="#f7e3bd" stop-opacity="0.62"/>
-            <stop offset="50%" stop-color="#dfc1d2" stop-opacity="0.26"/>
-            <stop offset="100%" stop-color="#a7d7ee" stop-opacity="0"/>
+            <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.72"/>
+            <stop offset="50%" stop-color="#f7da78" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#f7da78" stop-opacity="0"/>
           </radialGradient>
           <linearGradient id="wingFront" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fff8ee"/>
-            <stop offset="58%" stop-color="#dfc1d2"/>
-            <stop offset="100%" stop-color="#b0a5dc"/>
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="55%" stop-color="#fff2bf"/>
+            <stop offset="100%" stop-color="#f2c94c"/>
           </linearGradient>
           <linearGradient id="wingBack" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0%" stop-color="#a7d7ee" stop-opacity="0.72"/>
-            <stop offset="100%" stop-color="#cccde0" stop-opacity="0.88"/>
+            <stop offset="0%" stop-color="#f5d36c" stop-opacity="0.88"/>
+            <stop offset="100%" stop-color="#fffdf2" stop-opacity="0.95"/>
           </linearGradient>
           <linearGradient id="bodyShade" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="100%" stop-color="#cccde0"/>
+            <stop offset="100%" stop-color="#f7e7a8"/>
           </linearGradient>
         </defs>
         <circle class="moth-tail" cx="30" cy="26" r="19" fill="url(#craneHalo)"/>
         <!-- back wing -->
-        <polygon points="27,26 16,10 35,23" fill="url(#wingBack)" stroke="#493a88" stroke-width="0.6" stroke-linejoin="round" stroke-opacity="0.5"/>
+        <polygon points="27,26 16,10 35,23" fill="url(#wingBack)" stroke="#8a6418" stroke-width="0.6" stroke-linejoin="round" stroke-opacity="0.48"/>
         <!-- double-exposure ghost front wing -->
         <g class="moth-wing-ghost">
           <polygon points="24,28 33,4 42,24" fill="url(#wingFront)"/>
         </g>
         <!-- tail fold -->
-        <polygon points="23,28 5,19 19,33" fill="#b0a5dc" fill-opacity="0.78" stroke="#493a88" stroke-width="0.6" stroke-linejoin="round" stroke-opacity="0.6"/>
+        <polygon points="23,28 5,19 19,33" fill="#f5d36c" fill-opacity="0.9" stroke="#8a6418" stroke-width="0.6" stroke-linejoin="round" stroke-opacity="0.58"/>
         <!-- main body facets -->
-        <polygon points="19,33 28,23 41,28 29,37" fill="url(#bodyShade)" stroke="#493a88" stroke-width="0.65" stroke-linejoin="round" stroke-opacity="0.65"/>
-        <polygon points="29,37 41,28 34,27" fill="#cccde0" stroke="#493a88" stroke-width="0.55" stroke-linejoin="round" stroke-opacity="0.5"/>
+        <polygon points="19,33 28,23 41,28 29,37" fill="url(#bodyShade)" stroke="#8a6418" stroke-width="0.65" stroke-linejoin="round" stroke-opacity="0.6"/>
+        <polygon points="29,37 41,28 34,27" fill="#f5e39e" stroke="#8a6418" stroke-width="0.55" stroke-linejoin="round" stroke-opacity="0.48"/>
         <!-- neck -->
-        <polygon points="35,27 42,28 49,13 44,14" fill="#fffaf3" stroke="#493a88" stroke-width="0.65" stroke-linejoin="round" stroke-opacity="0.65"/>
+        <polygon points="35,27 42,28 49,13 44,14" fill="#fffef8" stroke="#8a6418" stroke-width="0.65" stroke-linejoin="round" stroke-opacity="0.6"/>
         <!-- head & beak -->
-        <polygon points="44,14 49,13 56,16.5 47.5,17" fill="#dfc1d2" stroke="#493a88" stroke-width="0.6" stroke-linejoin="round" stroke-opacity="0.65"/>
+        <polygon points="44,14 49,13 56,16.5 47.5,17" fill="#f2c94c" stroke="#8a6418" stroke-width="0.6" stroke-linejoin="round" stroke-opacity="0.6"/>
         <!-- main front wing -->
         <g class="moth-wings">
-          <polygon points="23,28 32,3 41,25" fill="url(#wingFront)" stroke="#493a88" stroke-width="0.7" stroke-linejoin="round" stroke-opacity="0.68"/>
-          <line x1="27" y1="26" x2="32" y2="3" stroke="#68203b" stroke-width="0.45" stroke-opacity="0.3"/>
+          <polygon points="23,28 32,3 41,25" fill="url(#wingFront)" stroke="#8a6418" stroke-width="0.7" stroke-linejoin="round" stroke-opacity="0.65"/>
+          <line x1="27" y1="26" x2="32" y2="3" stroke="#8a6418" stroke-width="0.45" stroke-opacity="0.32"/>
         </g>
       </svg>
     `;
