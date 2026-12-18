@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>notes — hidutil keyboard configurator for macOS</title>
+  <style>
+    :root {
+      --cursor: #5b2c92;
+      --bg-main: #ffffff;
+      --fg-main: #000000;
+      --border: #ab95b0;
+      --bg-shadow-subtle: #cccde0;
+      --fg-shadow-subtle: #4e506a;
+      --bg-neutral: #b9bcce;
+      --fg-neutral: #3f414b;
+      --bg-shadow-intense: #b0a5dc;
+      --fg-shadow-intense: #493a88;
+      --bg-accent-primary: #dfc1d2;
+      --fg-accent-primary: #68203b;
+      --bg-accent-secondary: #a2b17f;
+      --fg-accent-secondary: #2f4519;
+      --fg-red: #a01010;
+      --fg-green: #106710;
+      --fg-yellow: #60400f;
+      --fg-blue: #103077;
+      --fg-magenta: #700d50;
+      --fg-cyan: #005355;
+      --bg-red: #e0b3cf;
+      --bg-green: #9ad4d1;
+      --bg-yellow: #d6c0aa;
+      --bg-blue: #bcd0ff;
+      --bg-magenta: #d6c2ef;
+      --bg-cyan: #a7d7ee;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 36px 24px 72px;
+      background: var(--bg-main);
+      color: var(--fg-main);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    ::selection {
+      background: var(--bg-shadow-intense);
+      color: var(--fg-main);
+    }
+
+    .page {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .mark {
+      display: inline-grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--fg-main);
+      background: var(--bg-shadow-subtle);
+      color: var(--cursor);
+      font-weight: 700;
+      font-size: 18px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .site-name {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      text-transform: lowercase;
+    }
+
+    nav {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+      font-size: 13px;
+    }
+
+    nav .col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    nav .col-title {
+      font-weight: 700;
+      color: var(--fg-shadow-subtle);
+      text-transform: lowercase;
+      margin-bottom: 2px;
+    }
+
+    a {
+      color: var(--cursor);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+
+    a:hover {
+      background: var(--bg-accent-primary);
+      color: var(--fg-accent-primary);
+      text-decoration: none;
+    }
+
+    nav a.active {
+      font-weight: 700;
+      color: var(--fg-accent-primary);
+      background: var(--bg-accent-primary);
+      text-decoration: none;
+      padding: 0 4px;
+      align-self: flex-start;
+    }
+
+    main h1 {
+      font-size: 20px;
+      line-height: 1.3;
+      margin: 0 0 10px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .lead {
+      margin: 0 0 22px;
+      color: var(--fg-neutral);
+      max-width: 68ch;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-shadow-subtle);
+      color: var(--fg-shadow-subtle);
+      font-size: 12px;
+      margin-bottom: 24px;
+    }
+
+    .meta-bar strong {
+      color: var(--fg-main);
+    }
+
+    h2 {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: lowercase;
+      margin: 30px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    h2 .key {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--fg-shadow-subtle);
+      text-transform: none;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    /* --- interactive keyboard --- */
+
+    .keyboard-panel {
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      padding: 14px;
+      margin: 12px 0 24px;
+    }
+
+    .keyboard-panel__intro {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 16px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .keyboard-panel__copy,
+    .keyboard-panel__status {
+      margin: 0;
+    }
+
+    .keyboard-panel__status {
+      color: var(--fg-shadow-intense);
+      font-weight: 700;
+    }
+
+    .keyboard-scroll {
+      overflow-x: auto;
+    }
+
+    .keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-shadow-subtle);
+      min-width: 700px;
+    }
+
+    .keyboard__row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .key {
+      position: relative;
+      min-height: 46px;
+      padding: 5px 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--fg-main);
+      font-family: inherit;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .key:disabled {
+      cursor: default;
+      opacity: 0.55;
+      background: var(--bg-neutral);
+    }
+
+    .key:not(:disabled):hover {
+      border-color: var(--cursor);
+      background: var(--bg-accent-primary);
+      color: var(--fg-accent-primary);
+    }
+
+    .key.is-selected {
+      background: var(--bg-blue);
+      color: var(--fg-blue);
+      border: 2px solid var(--cursor);
+      padding: 4px 5px;
+    }
+
+    .key.is-remapped {
+      background: var(--bg-accent-secondary);
+      color: var(--fg-accent-secondary);
+      border-color: var(--fg-accent-secondary);
+    }
+
+    .key.is-selected.is-remapped {
+      background: var(--bg-green);
+      color: var(--fg-cyan);
+      border: 2px solid var(--fg-cyan);
+      padding: 4px 5px;
+    }
+
+    .key__label {
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .key__subtext {
+      font-size: 10px;
+      color: var(--fg-shadow-subtle);
+      line-height: 1.1;
+    }
+
+    .key__mapping {
+      position: absolute;
+      right: 4px;
+      bottom: 3px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--fg-accent-secondary);
+      font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      max-width: calc(100% - 8px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .key.is-selected.is-remapped .key__mapping {
+      color: var(--fg-cyan);
+    }
+
+    .keyboard-panel__actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .tag.selected { background: var(--bg-blue); color: var(--fg-blue); border-color: var(--cursor); }
+    .tag.remapped { background: var(--bg-accent-secondary); color: var(--fg-accent-secondary); border-color: var(--fg-accent-secondary); }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      background: var(--bg-main);
+      color: var(--cursor);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      background: var(--bg-accent-primary);
+      color: var(--fg-accent-primary);
+      border-color: var(--fg-accent-primary);
+    }
+
+    /* --- command output --- */
+
+    code {
+      font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      background: var(--bg-shadow-subtle);
+      color: var(--fg-shadow-intense);
+      padding: 0 4px;
+      font-size: 12.5px;
+    }
+
+    .code-wrap {
+      position: relative;
+      margin: 8px 0 16px;
+    }
+
+    .command-editor {
+      display: block;
+      width: 100%;
+      min-height: 120px;
+      padding: 12px 68px 12px 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-shadow-subtle);
+      color: var(--fg-main);
+      font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    .command-editor:focus {
+      outline: none;
+      border-color: var(--cursor);
+    }
+
+    .command-status {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--fg-shadow-subtle);
+    }
+
+    .command-status.is-error {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--bg-red);
+      color: var(--fg-red);
+      border: 1px solid var(--fg-red);
+    }
+
+    .command-status.is-ok {
+      color: var(--fg-accent-secondary);
+    }
+
+    .copy-block {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      appearance: none;
+      font-family: inherit;
+      font-size: 11px;
+      padding: 2px 8px;
+      background: var(--bg-main);
+      color: var(--cursor);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .copy-block:hover {
+      background: var(--bg-accent-primary);
+      color: var(--fg-accent-primary);
+      border-color: var(--fg-accent-primary);
+    }
+
+    .note-box {
+      border-left: 3px solid var(--cursor);
+      background: var(--bg-magenta);
+      color: var(--fg-magenta);
+      padding: 10px 14px;
+      margin: 14px 0 22px;
+      font-size: 13px;
+    }
+
+    ol {
+      margin: 0 0 14px;
+      padding-left: 20px;
+    }
+
+    ol li {
+      margin-bottom: 4px;
+    }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+      font-size: 12px;
+      color: var(--fg-shadow-subtle);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 20px 14px 48px; }
+      nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="mark" href="index.html" aria-label="notes home">ac</a>
+      <div>
+        <div class="site-name">notes &amp; field guides</div>
+      </div>
+    </header>
+
+    <nav aria-label="Site directory">
+      <div class="col">
+        <span class="col-title">pages</span>
+        <a href="index.html">home</a>
+        <a href="macos-accent-colors.html">macos accent colors</a>
+        <a class="active" href="macos-keyboard-configurator.html">hidutil keyboard configurator</a>
+      </div>
+      <div class="col">
+        <span class="col-title">sections</span>
+        <a href="#editor">interactive editor</a>
+        <a href="#command">generated command</a>
+        <a href="#instructions">instructions</a>
+      </div>
+      <div class="col">
+        <span class="col-title">links</span>
+        <a href="https://github.com/AIex7/macOS-keyboard-configurator-hidutil">source repository</a>
+        <a href="https://developer.apple.com/library/archive/technotes/tn2450/_index.html">apple tn2450</a>
+      </div>
+    </nav>
+
+    <main id="top">
+      <h1>hidutil keyboard configurator for macOS</h1>
+      <p class="lead">
+        Basic macOS key remapping without external software using Apple's built-in <code>hidutil</code> command.
+        Click any key on the layout below, then press the key you want it to become.
+      </p>
+
+      <div class="meta-bar">
+        <span><strong>source:</strong> AIex7/macOS-keyboard-configurator-hidutil</span>
+        <span><strong>storage:</strong> localStorage (in browser)</span>
+        <span><strong>dependencies:</strong> none</span>
+      </div>
+
+      <h2 id="editor">
+        <span>interactive editor</span>
+        <span class="key">click a key, then press target</span>
+      </h2>
+
+      <section class="keyboard-panel" aria-label="Keyboard remapping editor">
+        <div class="keyboard-panel__intro">
+          <p class="keyboard-panel__copy">Click a key on the keyboard, then press the key you want it to become.</p>
+          <p id="keyboard-status" class="keyboard-panel__status">Select a key to start remapping.</p>
+        </div>
+
+        <div class="keyboard-scroll">
+          <div id="keyboard" class="keyboard" aria-label="MacBook keyboard layout"></div>
+        </div>
+
+        <div class="keyboard-panel__actions">
+          <div class="legend">
+            <span class="tag selected">selected</span>
+            <span class="tag remapped">remapped</span>
+          </div>
+          <div class="btn-group">
+            <button id="clear-selected" class="action-btn" type="button">clear selected</button>
+            <button id="clear-all" class="action-btn" type="button">clear all</button>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="command">
+        <span>generated command</span>
+        <span class="key">editable &mdash; synced with keyboard</span>
+      </h2>
+      <div class="code-wrap">
+        <button id="copy-config" class="copy-block" type="button">copy</button>
+        <textarea id="result-content" class="command-editor" spellcheck="false" aria-label="Editable hidutil command"></textarea>
+      </div>
+      <p id="command-status" class="command-status is-ok">synced with keyboard</p>
+
+      <div class="note-box">
+        <strong>note:</strong> <code>hidutil</code> remappings take effect immediately and reset after a reboot.
+        To remove all active remappings right away, run <code>hidutil property --set '{"UserKeyMapping":[]}'</code>.
+      </div>
+
+      <h2 id="instructions">instructions</h2>
+      <ol>
+        <li>Click a key on the on-screen MacBook keyboard above.</li>
+        <li>Press the key on your physical keyboard that you want it to become.</li>
+        <li>Repeat for any other remaps you want (selection advances to the next key in the row).</li>
+        <li>Copy the generated <code>hidutil property --set '...'</code> command and run it in <strong>Terminal</strong>.</li>
+      </ol>
+    </main>
+
+    <footer>
+      <span>notes &mdash; 2 pages &middot; static html</span>
+      <span><a href="index.html">&larr; back to index</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "hidutil-keys";
+
+    const KEY_GROUPS = [
+      {
+        group: "Modifier keys",
+        keys: [
+          { key: "caps lock", hex: 0x39 },
+          { key: "left control", hex: 0xe0 },
+          { key: "left shift", hex: 0xe1 },
+          { key: "left option", hex: 0xe2 },
+          { key: "left command", hex: 0xe3 },
+          { key: "right control", hex: 0xe4 },
+          { key: "right shift", hex: 0xe5 },
+          { key: "right option", hex: 0xe6 },
+          { key: "right command", hex: 0xe7 },
+          { key: "fn", hex: 0x0003 + 0xff00000000 - 0x700000000 }
+        ]
+      },
+      {
+        group: "Controls and symbols",
+        keys: [
+          { key: "return", hex: 0x28 },
+          { key: "escape", hex: 0x29 },
+          { key: "delete", hex: 0x2a },
+          { key: "tab", hex: 0x2b },
+          { key: "space", hex: 0x2c },
+          { key: "-", hex: 0x2d },
+          { key: "=", hex: 0x2e },
+          { key: "[", hex: 0x2f },
+          { key: "]", hex: 0x30 },
+          { key: "\\", hex: 0x31 },
+          { key: ";", hex: 0x33 },
+          { key: "'", hex: 0x34 },
+          { key: "`", hex: 0x35 },
+          { key: ",", hex: 0x36 },
+          { key: ".", hex: 0x37 },
+          { key: "/", hex: 0x38 }
+        ]
+      },
+      {
+        group: "Arrow keys",
+        keys: [
+          { key: "up", hex: 0x52 },
+          { key: "down", hex: 0x51 },
+          { key: "left", hex: 0x50 },
+          { key: "right", hex: 0x4f }
+        ]
+      },
+      {
+        group: "Letter keys",
+        keys: [
+          { key: "a", hex: 0x04 }, { key: "b", hex: 0x05 }, { key: "c", hex: 0x06 },
+          { key: "d", hex: 0x07 }, { key: "e", hex: 0x08 }, { key: "f", hex: 0x09 },
+          { key: "g", hex: 0x0a }, { key: "h", hex: 0x0b }, { key: "i", hex: 0x0c },
+          { key: "j", hex: 0x0d }, { key: "k", hex: 0x0e }, { key: "l", hex: 0x0f },
+          { key: "m", hex: 0x10 }, { key: "n", hex: 0x11 }, { key: "o", hex: 0x12 },
+          { key: "p", hex: 0x13 }, { key: "q", hex: 0x14 }, { key: "r", hex: 0x15 },
+          { key: "s", hex: 0x16 }, { key: "t", hex: 0x17 }, { key: "u", hex: 0x18 },
+          { key: "v", hex: 0x19 }, { key: "w", hex: 0x1a }, { key: "x", hex: 0x1b },
+          { key: "y", hex: 0x1c }, { key: "z", hex: 0x1d }
+        ]
+      },
+      {
+        group: "Number keys",
+        keys: [
+          { key: "1", hex: 0x1e }, { key: "2", hex: 0x1f }, { key: "3", hex: 0x20 },
+          { key: "4", hex: 0x21 }, { key: "5", hex: 0x22 }, { key: "6", hex: 0x23 },
+          { key: "7", hex: 0x24 }, { key: "8", hex: 0x25 }, { key: "9", hex: 0x26 },
+          { key: "0", hex: 0x27 }
+        ]
+      },
+      {
+        group: "Function keys",
+        keys: [
+          { key: "f1", hex: 0x3a }, { key: "f2", hex: 0x3b }, { key: "f3", hex: 0x3c },
+          { key: "f4", hex: 0x3d }, { key: "f5", hex: 0x3e }, { key: "f6", hex: 0x3f },
+          { key: "f7", hex: 0x40 }, { key: "f8", hex: 0x41 }, { key: "f9", hex: 0x42 },
+          { key: "f10", hex: 0x43 }, { key: "f11", hex: 0x44 }, { key: "f12", hex: 0x45 }
+        ]
+      }
+    ];
+
+    const KEYBOARD_LAYOUT = [
+      [
+        { code: "Escape", label: "esc", width: 1.15 },
+        { code: "F1", label: "F1" }, { code: "F2", label: "F2" }, { code: "F3", label: "F3" },
+        { code: "F4", label: "F4" }, { code: "F5", label: "F5" }, { code: "F6", label: "F6" },
+        { code: "F7", label: "F7" }, { code: "F8", label: "F8" }, { code: "F9", label: "F9" },
+        { code: "F10", label: "F10" }, { code: "F11", label: "F11" }, { code: "F12", label: "F12" },
+        { code: "Backspace", label: "delete", width: 1.7 }
+      ],
+      [
+        { code: "Backquote", label: "`", sublabel: "~" },
+        { code: "Digit1", label: "1", sublabel: "!" }, { code: "Digit2", label: "2", sublabel: "@" },
+        { code: "Digit3", label: "3", sublabel: "#" }, { code: "Digit4", label: "4", sublabel: "$" },
+        { code: "Digit5", label: "5", sublabel: "%" }, { code: "Digit6", label: "6", sublabel: "^" },
+        { code: "Digit7", label: "7", sublabel: "&" }, { code: "Digit8", label: "8", sublabel: "*" },
+        { code: "Digit9", label: "9", sublabel: "(" }, { code: "Digit0", label: "0", sublabel: ")" },
+        { code: "Minus", label: "-", sublabel: "_" }, { code: "Equal", label: "=", sublabel: "+" }
+      ],
+      [
+        { code: "Tab", label: "tab", width: 1.45 },
+        { code: "KeyQ", label: "Q" }, { code: "KeyW", label: "W" }, { code: "KeyE", label: "E" },
+        { code: "KeyR", label: "R" }, { code: "KeyT", label: "T" }, { code: "KeyY", label: "Y" },
+        { code: "KeyU", label: "U" }, { code: "KeyI", label: "I" }, { code: "KeyO", label: "O" },
+        { code: "KeyP", label: "P" },
+        { code: "BracketLeft", label: "[", sublabel: "{" },
+        { code: "BracketRight", label: "]", sublabel: "}" },
+        { code: "Backslash", label: "\\", sublabel: "|" }
+      ],
+      [
+        { code: "CapsLock", label: "caps", width: 1.8 },
+        { code: "KeyA", label: "A" }, { code: "KeyS", label: "S" }, { code: "KeyD", label: "D" },
+        { code: "KeyF", label: "F" }, { code: "KeyG", label: "G" }, { code: "KeyH", label: "H" },
+        { code: "KeyJ", label: "J" }, { code: "KeyK", label: "K" }, { code: "KeyL", label: "L" },
+        { code: "Semicolon", label: ";", sublabel: ":" },
+        { code: "Quote", label: "'", sublabel: "\"" },
+        { code: "Enter", label: "return", width: 2.1 }
+      ],
+      [
+        { code: "ShiftLeft", label: "shift", width: 2.35 },
+        { code: "KeyZ", label: "Z" }, { code: "KeyX", label: "X" }, { code: "KeyC", label: "C" },
+        { code: "KeyV", label: "V" }, { code: "KeyB", label: "B" }, { code: "KeyN", label: "N" },
+        { code: "KeyM", label: "M" },
+        { code: "Comma", label: ",", sublabel: "<" },
+        { code: "Period", label: ".", sublabel: ">" },
+        { code: "Slash", label: "/", sublabel: "?" },
+        { code: "ShiftRight", label: "shift", width: 1.85 },
+        { code: "ArrowUp", label: "up" }
+      ],
+      [
+        { code: "Fn", label: "fn", width: 1.05, interactive: false },
+        { code: "ControlLeft", label: "control", width: 1.2 },
+        { code: "AltLeft", label: "option", width: 1.2 },
+        { code: "MetaLeft", label: "command", width: 1.55 },
+        { code: "Space", label: "space", width: 5.5 },
+        { code: "MetaRight", label: "command", width: 1.55 },
+        { code: "AltRight", label: "option", width: 1.2 },
+        { code: "ArrowLeft", label: "left" },
+        { code: "ArrowDown", label: "down" },
+        { code: "ArrowRight", label: "right" }
+      ]
+    ];
+
+    const CODE_TO_HEX = {
+      Escape: "29", F1: "3a", F2: "3b", F3: "3c", F4: "3d", F5: "3e", F6: "3f",
+      F7: "40", F8: "41", F9: "42", F10: "43", F11: "44", F12: "45",
+      Backspace: "2a", Backquote: "35", Digit1: "1e", Digit2: "1f", Digit3: "20",
+      Digit4: "21", Digit5: "22", Digit6: "23", Digit7: "24", Digit8: "25",
+      Digit9: "26", Digit0: "27", Minus: "2d", Equal: "2e", Tab: "2b",
+      KeyQ: "14", KeyW: "1a", KeyE: "08", KeyR: "15", KeyT: "17", KeyY: "1c",
+      KeyU: "18", KeyI: "0c", KeyO: "12", KeyP: "13", BracketLeft: "2f",
+      BracketRight: "30", Backslash: "31", CapsLock: "39", KeyA: "04", KeyS: "16",
+      KeyD: "07", KeyF: "09", KeyG: "0a", KeyH: "0b", KeyJ: "0d", KeyK: "0e",
+      KeyL: "0f", Semicolon: "33", Quote: "34", Enter: "28", ShiftLeft: "e1",
+      KeyZ: "1d", KeyX: "1b", KeyC: "06", KeyV: "19", KeyB: "05", KeyN: "11",
+      KeyM: "10", Comma: "36", Period: "37", Slash: "38", ShiftRight: "e5",
+      ArrowUp: "52", ControlLeft: "e0", AltLeft: "e2", MetaLeft: "e3", Space: "2c",
+      MetaRight: "e7", AltRight: "e6", ArrowLeft: "50", ArrowDown: "51", ArrowRight: "4f"
+    };
+
+    const keyboardElement = document.getElementById("keyboard");
+    const statusElement = document.getElementById("keyboard-status");
+    const clearSelectedButton = document.getElementById("clear-selected");
+    const clearAllButton = document.getElementById("clear-all");
+    const copyButton = document.getElementById("copy-config");
+    const resultContent = document.getElementById("result-content");
+    const commandStatus = document.getElementById("command-status");
+
+    const HEX_TO_CODE = new Map(
+      Object.entries(CODE_TO_HEX).map(([code, hex]) => [hex.toLowerCase(), code])
+    );
+
+    const KEY_DEFINITIONS = new Map(
+      KEYBOARD_LAYOUT
+        .flat()
+        .filter((key) => CODE_TO_HEX[key.code])
+        .map((key) => [key.code, { code: key.code, from: CODE_TO_HEX[key.code], label: key.label }])
+    );
+
+    let mappings = loadMappings();
+    let selectedCode = null;
+
+    function normalizeStoredMappings(storedMappings) {
+      if (!Array.isArray(storedMappings)) return [];
+      return storedMappings.filter((mapping) => {
+        if (!mapping || typeof mapping.code !== "string" || typeof mapping.to !== "string") return false;
+        const definition = KEY_DEFINITIONS.get(mapping.code);
+        return Boolean(definition && mapping.to && mapping.to !== definition.from);
+      });
+    }
+
+    function loadMappings() {
+      try {
+        return normalizeStoredMappings(JSON.parse(window.localStorage.getItem(STORAGE_KEY)));
+      } catch {
+        return [];
+      }
+    }
+
+    function saveMappings() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(mappings));
+      } catch {}
+    }
+
+    function keyToValueId(key) {
+      return `0x${(0x700000000 + Number.parseInt(key, 16)).toString(16).toUpperCase()}`;
+    }
+
+    function getMapping(code) {
+      return mappings.find((mapping) => mapping.code === code) || null;
+    }
+
+    function getLabelForHex(hex) {
+      const hexValue = Number.parseInt(hex, 16);
+      const match = KEY_GROUPS.flatMap((group) => group.keys).find((key) => key.hex === hexValue);
+      return match ? match.key : hex.toUpperCase();
+    }
+
+    function generateKeyMapsConfig() {
+      const config = mappings
+        .map(({ code, to }) => {
+          const definition = KEY_DEFINITIONS.get(code);
+          return definition ? `{\n      "HIDKeyboardModifierMappingSrc": ${keyToValueId(definition.from)},\n      "HIDKeyboardModifierMappingDst": ${keyToValueId(to)}\n    }` : "";
+        })
+        .filter(Boolean)
+        .join(",\n    ");
+
+      return config ? `\n    ${config}\n  ` : "";
+    }
+
+    function generateConfig() {
+      return `hidutil property --set '{"UserKeyMapping":[${generateKeyMapsConfig()}]}'`;
+    }
+
+    function setStatus() {
+      if (!selectedCode) {
+        statusElement.textContent = "Select a key to start remapping.";
+        return;
+      }
+      const definition = KEY_DEFINITIONS.get(selectedCode);
+      const mapping = getMapping(selectedCode);
+      if (!definition) {
+        statusElement.textContent = "Select a key to start remapping.";
+        return;
+      }
+      if (mapping) {
+        statusElement.textContent = `${definition.label} is mapped to ${getLabelForHex(mapping.to)}. Press another key to change it, or clear it.`;
+        return;
+      }
+      statusElement.textContent = `${definition.label} is selected. Press a key on your keyboard to remap it.`;
+    }
+
+    function createKeyButton(key) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "key";
+      button.style.flex = `${key.width || 1} 1 0`;
+      button.dataset.code = key.code;
+      button.disabled = key.interactive === false;
+
+      const label = document.createElement("span");
+      label.className = "key__label";
+      label.textContent = key.label;
+      button.appendChild(label);
+
+      if (key.sublabel) {
+        const sublabel = document.createElement("span");
+        sublabel.className = "key__subtext";
+        sublabel.textContent = key.sublabel;
+        button.appendChild(sublabel);
+      }
+
+      if (KEY_DEFINITIONS.has(key.code)) {
+        const mapping = document.createElement("span");
+        mapping.className = "key__mapping";
+        button.appendChild(mapping);
+      }
+
+      return button;
+    }
+
+    function renderKeyboard() {
+      keyboardElement.replaceChildren();
+      KEYBOARD_LAYOUT.forEach((rowDefinition) => {
+        const row = document.createElement("div");
+        row.className = "keyboard__row";
+        rowDefinition.forEach((key) => row.appendChild(createKeyButton(key)));
+        keyboardElement.appendChild(row);
+      });
+    }
+
+    function updateKeyboardState() {
+      keyboardElement.querySelectorAll(".key").forEach((button) => {
+        if (!(button instanceof HTMLButtonElement) || !button.dataset.code) return;
+        const code = button.dataset.code;
+        const mapping = getMapping(code);
+        button.classList.toggle("is-selected", code === selectedCode);
+        button.classList.toggle("is-remapped", Boolean(mapping));
+        const mappingElement = button.querySelector(".key__mapping");
+        if (mappingElement) {
+          mappingElement.textContent = mapping ? `-> ${getLabelForHex(mapping.to)}` : "";
+        }
+      });
+    }
+
+    function render(options = {}) {
+      const { syncTextarea = true } = options;
+      saveMappings();
+      if (!keyboardElement.childElementCount) renderKeyboard();
+      updateKeyboardState();
+      setStatus();
+      if (syncTextarea) {
+        resultContent.value = generateConfig();
+        setCommandStatus("synced with keyboard", false);
+      }
+    }
+
+    function setCommandStatus(message, isError) {
+      commandStatus.textContent = message;
+      commandStatus.classList.toggle("is-error", isError);
+      commandStatus.classList.toggle("is-ok", !isError);
+    }
+
+    function parseHidValue(raw) {
+      if (typeof raw === "number" && Number.isFinite(raw)) {
+        return raw >= 0x700000000 ? (raw - 0x700000000).toString(16).toLowerCase() : raw.toString(16).toLowerCase();
+      }
+      if (typeof raw === "string") {
+        const trimmed = raw.trim().toLowerCase();
+        const num = trimmed.startsWith("0x") ? Number.parseInt(trimmed, 16) : Number.parseInt(trimmed, 10);
+        if (!Number.isFinite(num)) return null;
+        return num >= 0x700000000 ? (num - 0x700000000).toString(16).toLowerCase() : num.toString(16).toLowerCase();
+      }
+      return null;
+    }
+
+    function parseCommandToMappings(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return { mappings: [] };
+
+      // Extract JSON object or array from a full hidutil command (or accept raw JSON)
+      let jsonText = trimmed;
+      const singleQuoted = trimmed.match(/--set\s+'([\s\S]*)'/);
+      if (singleQuoted) {
+        jsonText = singleQuoted[1].trim();
+      } else {
+        const objStart = trimmed.indexOf("{");
+        const objEnd = trimmed.lastIndexOf("}");
+        const arrStart = trimmed.indexOf("[");
+        const arrEnd = trimmed.lastIndexOf("]");
+        if (arrStart !== -1 && arrEnd > arrStart && (objStart === -1 || arrStart < objStart)) {
+          jsonText = trimmed.slice(arrStart, arrEnd + 1);
+        } else if (objStart !== -1 && objEnd > objStart) {
+          jsonText = trimmed.slice(objStart, objEnd + 1);
+        }
+      }
+
+      // Quote bare 0x... hex literals so JSON.parse accepts valid hidutil snippets
+      const normalizedJson = jsonText.replace(/:\s*(0x[0-9a-fA-F]+)/g, ': "$1"');
+      const parsed = JSON.parse(normalizedJson);
+      const list = Array.isArray(parsed)
+        ? parsed
+        : (parsed && Array.isArray(parsed.UserKeyMapping) ? parsed.UserKeyMapping : null);
+
+      if (!list) {
+        throw new Error("expected a UserKeyMapping array");
+      }
+
+      const nextMappings = [];
+      for (const entry of list) {
+        if (!entry || typeof entry !== "object") continue;
+        const srcHex = parseHidValue(entry.HIDKeyboardModifierMappingSrc);
+        const dstHex = parseHidValue(entry.HIDKeyboardModifierMappingDst);
+        if (!srcHex || !dstHex) {
+          throw new Error("each mapping needs Src and Dst hex/int values");
+        }
+        const normalizedSrc = srcHex.padStart(2, "0");
+        const normalizedDst = dstHex.padStart(2, "0");
+        const code = HEX_TO_CODE.get(normalizedSrc);
+        if (!code || normalizedDst === normalizedSrc) continue;
+        const existingIndex = nextMappings.findIndex((m) => m.code === code);
+        if (existingIndex >= 0) {
+          nextMappings[existingIndex] = { code, to: normalizedDst };
+        } else {
+          nextMappings.push({ code, to: normalizedDst });
+        }
+      }
+
+      return { mappings: nextMappings };
+    }
+
+    resultContent.addEventListener("input", () => {
+      try {
+        const result = parseCommandToMappings(resultContent.value);
+        mappings = result.mappings;
+        render({ syncTextarea: false });
+        const count = mappings.length;
+        setCommandStatus(`synced (${count} ${count === 1 ? "mapping" : "mappings"})`, false);
+      } catch (err) {
+        setCommandStatus(`invalid command: ${err.message}`, true);
+      }
+    });
+
+    function setMapping(code, targetHex) {
+      const definition = KEY_DEFINITIONS.get(code);
+      if (!definition) return;
+      if (!targetHex || targetHex === definition.from) {
+        mappings = mappings.filter((mapping) => mapping.code !== code);
+        return;
+      }
+      const existingIndex = mappings.findIndex((mapping) => mapping.code === code);
+      if (existingIndex >= 0) {
+        mappings[existingIndex] = { code, to: targetHex };
+      } else {
+        mappings = [...mappings, { code, to: targetHex }];
+      }
+    }
+
+    function getNextKeyInRow(code) {
+      for (const row of KEYBOARD_LAYOUT) {
+        const index = row.findIndex((key) => key.code === code);
+        if (index === -1) continue;
+        for (let nextIndex = index + 1; nextIndex < row.length; nextIndex += 1) {
+          const nextKey = row[nextIndex];
+          if (nextKey.interactive !== false && KEY_DEFINITIONS.has(nextKey.code)) {
+            return nextKey.code;
+          }
+        }
+        return code;
+      }
+      return code;
+    }
+
+    keyboardElement.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const keyButton = target.closest(".key");
+      if (!(keyButton instanceof HTMLButtonElement) || keyButton.disabled || !keyButton.dataset.code) return;
+      selectedCode = keyButton.dataset.code;
+      render();
+    });
+
+    window.addEventListener("keydown", (event) => {
+      const active = document.activeElement;
+      if (active && (active.tagName === "TEXTAREA" || active.tagName === "INPUT" || active.isContentEditable)) {
+        return;
+      }
+      if (!selectedCode) return;
+      if (event.metaKey || event.ctrlKey) return;
+      const targetHex = CODE_TO_HEX[event.code];
+      if (!targetHex) return;
+      event.preventDefault();
+      setMapping(selectedCode, targetHex);
+      selectedCode = getNextKeyInRow(selectedCode);
+      render();
+    });
+
+    clearSelectedButton.addEventListener("click", () => {
+      if (!selectedCode) return;
+      mappings = mappings.filter((mapping) => mapping.code !== selectedCode);
+      render();
+    });
+
+    clearAllButton.addEventListener("click", () => {
+      mappings = [];
+      render();
+    });
+
+    copyButton.addEventListener("click", async () => {
+      const config = resultContent.value;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(config);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = config;
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand("copy");
+          document.body.removeChild(textarea);
+        }
+        copyButton.textContent = "copied";
+        window.setTimeout(() => { copyButton.textContent = "copy"; }, 1200);
+      } catch {
+        copyButton.textContent = "failed";
+        window.setTimeout(() => { copyButton.textContent = "copy"; }, 1200);
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
