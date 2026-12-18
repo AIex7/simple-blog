@@ -1,9 +1,10 @@
 /* Lightweight pure CSS/SVG yellow & white origami paper crane + origami bamboo branches.
  * Zero <canvas>, zero requestAnimationFrame loop, zero GPU blur/drop-shadow filters.
- * Branch dip animations are phase-synced to the crane's flight cycle so it visibly perches & bounces them.
+ * Branch dip, resting wings, and floating "z" sleep notes are phase-synced to the crane cycle.
  */
 (function () {
   const fullMode = document.body && document.body.dataset.habitat === "full";
+  const dur = fullMode ? "54s" : "42s";
 
   const style = document.createElement("style");
   style.textContent = `
@@ -21,7 +22,7 @@
       .origami-lane:not(.is-full) { display: none; }
     }
 
-    /* --- Origami bamboo branches (phase-synced to crane landing) --- */
+    /* --- Origami bamboo branches (phase-synced to crane landing & 10s sleep) --- */
     .origami-branch {
       position: absolute;
       transform-origin: 0% 50%;
@@ -36,59 +37,118 @@
     .branch-a {
       left: 0;
       top: 22vh;
-      animation: branch-dip-full-a 36s ease-in-out infinite;
+      animation: branch-dip-full-a ${dur} ease-in-out infinite;
     }
     .branch-b {
       right: 0;
       top: 52vh;
-      animation: branch-dip-full-b 36s ease-in-out infinite;
+      animation: branch-dip-full-b ${dur} ease-in-out infinite;
     }
     @keyframes branch-dip-full-a {
-      0%, 16%   { transform: rotate(-1.2deg); }
-      20%       { transform: rotate(5.2deg); }   /* crane lands */
-      23%       { transform: rotate(2.8deg); }   /* spring settle */
-      30%       { transform: rotate(3.6deg); }   /* resting */
-      33%       { transform: rotate(-2.8deg); }  /* takeoff rebound */
-      38%, 68%  { transform: rotate(1.1deg); }
-      100%      { transform: rotate(-1.2deg); }
+      0%, 10%   { transform: rotate(-1.2deg); }
+      12%       { transform: rotate(5.2deg); }   /* crane lands */
+      14%       { transform: rotate(2.8deg); }   /* spring settle */
+      35%       { transform: rotate(3.6deg); }   /* resting & sleeping ~12s */
+      38%       { transform: rotate(-2.8deg); }  /* takeoff rebound */
+      42%, 100% { transform: rotate(-1.2deg); }
     }
     @keyframes branch-dip-full-b {
-      0%, 56%   { transform: rotate(1.2deg); }
-      60%       { transform: rotate(-5.2deg); }  /* crane lands (mirrored origin) */
-      63%       { transform: rotate(-2.8deg); }
-      70%       { transform: rotate(-3.5deg); }
-      73%       { transform: rotate(2.6deg); }   /* takeoff rebound */
-      78%, 100% { transform: rotate(1.2deg); }
+      0%, 54%   { transform: rotate(1.2deg); }
+      56%       { transform: rotate(-5.2deg); }  /* crane lands (mirrored) */
+      58%       { transform: rotate(-2.8deg); }
+      75%       { transform: rotate(-3.5deg); }  /* resting & sleeping ~10s */
+      78%       { transform: rotate(2.6deg); }   /* takeoff rebound */
+      82%, 100% { transform: rotate(1.2deg); }
     }
     `
         : `
     .branch-a {
       left: 0;
       top: 22vh;
-      animation: branch-dip-side-a 24s ease-in-out infinite;
+      animation: branch-dip-side-a ${dur} ease-in-out infinite;
     }
     .branch-b {
       left: 0;
       top: 62vh;
-      animation: branch-dip-side-b 24s ease-in-out infinite;
+      animation: branch-dip-side-b ${dur} ease-in-out infinite;
     }
     @keyframes branch-dip-side-a {
-      0%, 16%   { transform: rotate(-1.2deg); }
-      20%       { transform: rotate(5deg); }     /* crane lands */
-      23%       { transform: rotate(2.6deg); }
-      32%       { transform: rotate(3.4deg); }
-      35%       { transform: rotate(-2.6deg); }  /* takeoff rebound */
-      40%, 100% { transform: rotate(-1.2deg); }
+      0%, 10%   { transform: rotate(-1.2deg); }
+      12%       { transform: rotate(5deg); }     /* crane lands */
+      14%       { transform: rotate(2.6deg); }
+      41%       { transform: rotate(3.4deg); }   /* resting & sleeping ~12s */
+      44%       { transform: rotate(-2.6deg); }  /* takeoff rebound */
+      48%, 100% { transform: rotate(-1.2deg); }
     }
     @keyframes branch-dip-side-b {
-      0%, 56%   { transform: rotate(-1deg); }
-      60%       { transform: rotate(5deg); }     /* crane lands */
-      63%       { transform: rotate(2.5deg); }
-      72%       { transform: rotate(3.2deg); }
-      75%       { transform: rotate(-2.5deg); }  /* takeoff rebound */
-      80%, 100% { transform: rotate(-1deg); }
+      0%, 52%   { transform: rotate(-1deg); }
+      54%       { transform: rotate(5deg); }     /* crane lands */
+      56%       { transform: rotate(2.5deg); }
+      74%       { transform: rotate(3.2deg); }   /* resting ~8s */
+      77%       { transform: rotate(-2.5deg); }  /* takeoff rebound */
+      81%, 100% { transform: rotate(-1deg); }
     }
     `
+    }
+
+    /* --- Floating sleep "z" notes near the branches during the 10s nap --- */
+    .sleep-zs {
+      position: absolute;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-weight: 700;
+      color: #8a6418;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .sleep-zs span {
+      position: absolute;
+      opacity: 0;
+    }
+    .sleep-zs .z1 { font-size: 10px; left: 0; top: 0; }
+    .sleep-zs .z2 { font-size: 13px; left: 8px; top: -11px; }
+    .sleep-zs .z3 { font-size: 16px; left: 17px; top: -24px; }
+
+    ${
+      fullMode
+        ? `
+    .zs-a { left: 146px; top: calc(22vh - 10px); animation: sleep-group-a ${dur} ease-in-out infinite; }
+    .zs-b { right: 158px; top: calc(52vh - 10px); animation: sleep-group-b ${dur} ease-in-out infinite; }
+    @keyframes sleep-group-a {
+      0%, 15%   { opacity: 0; }
+      17%, 33%  { opacity: 1; }
+      36%, 100% { opacity: 0; }
+    }
+    @keyframes sleep-group-b {
+      0%, 58%   { opacity: 0; }
+      60%, 73%  { opacity: 1; }
+      76%, 100% { opacity: 0; }
+    }
+    `
+        : `
+    .zs-a { left: 136px; top: calc(22vh - 10px); animation: sleep-group-a ${dur} ease-in-out infinite; }
+    .zs-b { left: 136px; top: calc(62vh - 10px); animation: sleep-group-b ${dur} ease-in-out infinite; }
+    @keyframes sleep-group-a {
+      0%, 15%   { opacity: 0; }
+      17%, 39%  { opacity: 1; }
+      42%, 100% { opacity: 0; }
+    }
+    @keyframes sleep-group-b {
+      0%, 57%   { opacity: 0; }
+      59%, 72%  { opacity: 1; }
+      75%, 100% { opacity: 0; }
+    }
+    `
+    }
+
+    .sleep-zs .z1 { animation: z-float 2.6s ease-in-out infinite 0s; }
+    .sleep-zs .z2 { animation: z-float 2.6s ease-in-out infinite 0.7s; }
+    .sleep-zs .z3 { animation: z-float 2.6s ease-in-out infinite 1.4s; }
+
+    @keyframes z-float {
+      0%   { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.8); }
+      35%  { opacity: 0.78; }
+      75%  { opacity: 0.52; }
+      100% { opacity: 0; transform: translate3d(6px, -16px, 0) scale(1.1); }
     }
 
     /* --- Yellow & white origami crane (pure transform keyframes) --- */
@@ -99,60 +159,107 @@
       width: 62px;
       height: 52px;
       margin: -26px 0 0 -31px;
-      animation: ${fullMode ? "crane-flight-full 36s" : "crane-flight-side 24s"} ease-in-out infinite;
+      animation: ${fullMode ? `crane-flight-full ${dur}` : `crane-flight-side ${dur}`} ease-in-out infinite;
     }
 
     @keyframes crane-flight-side {
       0%   { transform: translate3d(150px, 9vh, 0) scaleX(-1) rotate(8deg); }
-      16%  { transform: translate3d(118px, 20vh, 0) scaleX(-1) rotate(4deg); }
-      20%  { transform: translate3d(114px, calc(22vh + 16px), 0) scaleX(-1) rotate(0deg); }  /* lands on branch A */
-      26%  { transform: translate3d(114px, calc(22vh + 12px), 0) scaleX(1) rotate(-3deg); }  /* turns to look around */
-      32%  { transform: translate3d(114px, calc(22vh + 14px), 0) scaleX(1) rotate(0deg); }
-      35%  { transform: translate3d(134px, calc(22vh - 4px), 0) scaleX(1) rotate(-14deg); }  /* takeoff */
-      48%  { transform: translate3d(160px, 44vh, 0) scaleX(-1) rotate(10deg); }
-      58%  { transform: translate3d(122px, calc(62vh + 6px), 0) scaleX(-1) rotate(4deg); }
-      60%  { transform: translate3d(116px, calc(62vh + 16px), 0) scaleX(-1) rotate(0deg); }  /* lands on branch B */
-      66%  { transform: translate3d(116px, calc(62vh + 12px), 0) scaleX(1) rotate(-4deg); }  /* looks around */
-      72%  { transform: translate3d(116px, calc(62vh + 14px), 0) scaleX(1) rotate(0deg); }
-      75%  { transform: translate3d(136px, calc(62vh - 6px), 0) scaleX(1) rotate(-12deg); }  /* takeoff */
-      88%  { transform: translate3d(78px, 38vh, 0) scaleX(-1) rotate(-10deg); }
+      10%  { transform: translate3d(120px, 20vh, 0) scaleX(-1) rotate(4deg); }
+      12%  { transform: translate3d(114px, calc(22vh + 16px), 0) scaleX(-1) rotate(0deg); }  /* lands on branch A */
+      15%  { transform: translate3d(114px, calc(22vh + 13px), 0) scaleX(1) rotate(-2deg); }  /* quick look around */
+      17%  { transform: translate3d(114px, calc(22vh + 16px), 0) scaleX(1) rotate(7deg); }   /* tucks head to sleep */
+      28%  { transform: translate3d(114px, calc(22vh + 17px), 0) scaleX(1) rotate(9deg); }   /* gentle breathing sleep */
+      39%  { transform: translate3d(114px, calc(22vh + 16px), 0) scaleX(1) rotate(7deg); }   /* ~10s nap ends */
+      41%  { transform: translate3d(114px, calc(22vh + 14px), 0) scaleX(1) rotate(0deg); }   /* wakes up */
+      44%  { transform: translate3d(134px, calc(22vh - 6px), 0) scaleX(1) rotate(-14deg); }  /* takeoff */
+      50%  { transform: translate3d(158px, 44vh, 0) scaleX(-1) rotate(10deg); }
+      54%  { transform: translate3d(116px, calc(62vh + 16px), 0) scaleX(-1) rotate(0deg); }  /* lands on branch B */
+      58%  { transform: translate3d(116px, calc(62vh + 16px), 0) scaleX(-1) rotate(7deg); }  /* short rest */
+      66%  { transform: translate3d(116px, calc(62vh + 17px), 0) scaleX(-1) rotate(9deg); }
+      72%  { transform: translate3d(116px, calc(62vh + 14px), 0) scaleX(1) rotate(0deg); }   /* looks right */
+      74%  { transform: translate3d(116px, calc(62vh + 14px), 0) scaleX(1) rotate(-2deg); }
+      77%  { transform: translate3d(136px, calc(62vh - 6px), 0) scaleX(1) rotate(-12deg); }  /* takeoff */
+      89%  { transform: translate3d(78px, 38vh, 0) scaleX(-1) rotate(-10deg); }
       100% { transform: translate3d(150px, 9vh, 0) scaleX(-1) rotate(8deg); }
     }
 
     @keyframes crane-flight-full {
       0%   { transform: translate3d(14vw, 10vh, 0) scaleX(-1) rotate(8deg); }
-      16%  { transform: translate3d(132px, 20vh, 0) scaleX(-1) rotate(5deg); }
-      20%  { transform: translate3d(126px, calc(22vh + 16px), 0) scaleX(-1) rotate(0deg); }      /* lands on left branch */
-      25%  { transform: translate3d(126px, calc(22vh + 12px), 0) scaleX(1) rotate(-3deg); }       /* looks right */
-      30%  { transform: translate3d(126px, calc(22vh + 14px), 0) scaleX(1) rotate(0deg); }
-      33%  { transform: translate3d(154px, calc(22vh - 10px), 0) scaleX(1) rotate(-12deg); }      /* takeoff */
-      45%  { transform: translate3d(16vw, 76vh, 0) scaleX(1) rotate(8deg); }
-      52%  { transform: translate3d(56vw, 80vh, 0) scaleX(1) rotate(-4deg); }
-      58%  { transform: translate3d(calc(100vw - 134px), calc(52vh + 4px), 0) scaleX(1) rotate(-6deg); }
-      60%  { transform: translate3d(calc(100vw - 126px), calc(52vh + 16px), 0) scaleX(1) rotate(0deg); }  /* lands on right branch */
-      65%  { transform: translate3d(calc(100vw - 126px), calc(52vh + 12px), 0) scaleX(-1) rotate(-3deg); }/* looks left */
-      70%  { transform: translate3d(calc(100vw - 126px), calc(52vh + 14px), 0) scaleX(-1) rotate(0deg); }
-      73%  { transform: translate3d(calc(100vw - 156px), calc(52vh - 10px), 0) scaleX(-1) rotate(-12deg); }/* takeoff */
-      86%  { transform: translate3d(52vw, 82vh, 0) scaleX(-1) rotate(4deg); }
+      10%  { transform: translate3d(132px, 20vh, 0) scaleX(-1) rotate(5deg); }
+      12%  { transform: translate3d(126px, calc(22vh + 16px), 0) scaleX(-1) rotate(0deg); }      /* lands on left branch */
+      15%  { transform: translate3d(126px, calc(22vh + 13px), 0) scaleX(1) rotate(-2deg); }       /* looks right */
+      17%  { transform: translate3d(126px, calc(22vh + 16px), 0) scaleX(1) rotate(7deg); }        /* sleeps ~10s */
+      26%  { transform: translate3d(126px, calc(22vh + 17px), 0) scaleX(1) rotate(9deg); }
+      33%  { transform: translate3d(126px, calc(22vh + 16px), 0) scaleX(1) rotate(7deg); }
+      35%  { transform: translate3d(126px, calc(22vh + 14px), 0) scaleX(1) rotate(0deg); }        /* wakes up */
+      38%  { transform: translate3d(154px, calc(22vh - 10px), 0) scaleX(1) rotate(-12deg); }      /* takeoff */
+      46%  { transform: translate3d(18vw, 76vh, 0) scaleX(1) rotate(8deg); }
+      51%  { transform: translate3d(56vw, 80vh, 0) scaleX(1) rotate(-4deg); }
+      54%  { transform: translate3d(calc(100vw - 134px), calc(52vh + 4px), 0) scaleX(1) rotate(-6deg); }
+      56%  { transform: translate3d(calc(100vw - 126px), calc(52vh + 16px), 0) scaleX(1) rotate(0deg); }   /* lands on right branch */
+      59%  { transform: translate3d(calc(100vw - 126px), calc(52vh + 16px), 0) scaleX(-1) rotate(7deg); }  /* sleeps ~10s */
+      66%  { transform: translate3d(calc(100vw - 126px), calc(52vh + 17px), 0) scaleX(-1) rotate(9deg); }
+      73%  { transform: translate3d(calc(100vw - 126px), calc(52vh + 16px), 0) scaleX(-1) rotate(7deg); }
+      75%  { transform: translate3d(calc(100vw - 126px), calc(52vh + 14px), 0) scaleX(-1) rotate(0deg); }
+      78%  { transform: translate3d(calc(100vw - 156px), calc(52vh - 10px), 0) scaleX(-1) rotate(-12deg); }/* takeoff */
+      89%  { transform: translate3d(52vw, 82vh, 0) scaleX(-1) rotate(4deg); }
       95%  { transform: translate3d(12vw, 48vh, 0) scaleX(-1) rotate(-10deg); }
       100% { transform: translate3d(14vw, 10vh, 0) scaleX(-1) rotate(8deg); }
     }
 
+    /* Wings flap gently in flight and rest folded while sleeping */
     .crane-wing-front {
       transform-origin: 29px 27px;
-      animation: crane-flap 1.4s ease-in-out infinite alternate;
+      animation: ${fullMode ? `wing-cycle-full ${dur}` : `wing-cycle-side ${dur}`} ease-in-out infinite;
     }
     .crane-wing-ghost {
       transform-origin: 29px 27px;
-      animation: crane-flap-ghost 1.4s ease-in-out infinite alternate-reverse;
+      animation: crane-flap-ghost 1.6s ease-in-out infinite alternate-reverse;
+      opacity: 0.2;
     }
-    @keyframes crane-flap {
-      from { transform: rotate(-9deg) scaleY(1.05); }
-      to   { transform: rotate(12deg) scaleY(0.55); }
+    @keyframes wing-cycle-side {
+      0%   { transform: rotate(-9deg) scaleY(1.05); }
+      3%   { transform: rotate(12deg) scaleY(0.55); }
+      6%   { transform: rotate(-9deg) scaleY(1.05); }
+      9%   { transform: rotate(11deg) scaleY(0.6); }
+      12%, 41% { transform: rotate(10deg) scaleY(0.42); }  /* resting folded while sleeping */
+      44%  { transform: rotate(-10deg) scaleY(1.06); }
+      47%  { transform: rotate(12deg) scaleY(0.55); }
+      50%  { transform: rotate(-9deg) scaleY(1.05); }
+      54%, 74% { transform: rotate(10deg) scaleY(0.44); }  /* resting folded */
+      77%  { transform: rotate(-10deg) scaleY(1.06); }
+      81%  { transform: rotate(12deg) scaleY(0.55); }
+      85%  { transform: rotate(-9deg) scaleY(1.05); }
+      89%  { transform: rotate(12deg) scaleY(0.55); }
+      93%  { transform: rotate(-9deg) scaleY(1.05); }
+      97%  { transform: rotate(11deg) scaleY(0.6); }
+      100% { transform: rotate(-9deg) scaleY(1.05); }
+    }
+    @keyframes wing-cycle-full {
+      0%   { transform: rotate(-9deg) scaleY(1.05); }
+      3%   { transform: rotate(12deg) scaleY(0.55); }
+      6%   { transform: rotate(-9deg) scaleY(1.05); }
+      9%   { transform: rotate(11deg) scaleY(0.6); }
+      12%, 35% { transform: rotate(10deg) scaleY(0.42); }  /* sleeping on left branch */
+      38%  { transform: rotate(-10deg) scaleY(1.06); }
+      41%  { transform: rotate(12deg) scaleY(0.55); }
+      44%  { transform: rotate(-9deg) scaleY(1.05); }
+      47%  { transform: rotate(12deg) scaleY(0.55); }
+      50%  { transform: rotate(-9deg) scaleY(1.05); }
+      53%  { transform: rotate(11deg) scaleY(0.6); }
+      56%, 75% { transform: rotate(10deg) scaleY(0.42); }  /* sleeping on right branch */
+      78%  { transform: rotate(-10deg) scaleY(1.06); }
+      81%  { transform: rotate(12deg) scaleY(0.55); }
+      84%  { transform: rotate(-9deg) scaleY(1.05); }
+      87%  { transform: rotate(12deg) scaleY(0.55); }
+      90%  { transform: rotate(-9deg) scaleY(1.05); }
+      93%  { transform: rotate(12deg) scaleY(0.55); }
+      97%  { transform: rotate(-9deg) scaleY(1.05); }
+      100% { transform: rotate(-9deg) scaleY(1.05); }
     }
     @keyframes crane-flap-ghost {
-      from { transform: rotate(9deg) scaleY(0.95); opacity: 0.30; }
-      to   { transform: rotate(-11deg) scaleY(0.50); opacity: 0.14; }
+      from { transform: rotate(7deg) scaleY(0.9); opacity: 0.24; }
+      to   { transform: rotate(-8deg) scaleY(0.5); opacity: 0.10; }
     }
 
     /* --- Falling origami bamboo leaves --- */
@@ -177,10 +284,13 @@
       .crane-wing-front,
       .crane-wing-ghost,
       .origami-branch,
-      .origami-leaf {
+      .origami-leaf,
+      .sleep-zs,
+      .sleep-zs span {
         animation: none !important;
       }
-      .origami-leaf { display: none; }
+      .origami-leaf,
+      .sleep-zs { display: none; }
     }
   `;
   document.head.appendChild(style);
@@ -189,7 +299,6 @@
   lane.className = fullMode ? "origami-lane is-full" : "origami-lane";
   lane.setAttribute("aria-hidden", "true");
 
-  // Detailed two-tone origami bamboo leaf SVG helper
   function bambooLeaf(x, y, rot, len, flipY) {
     const sy = flipY ? -1 : 1;
     const mid = len * 0.48;
@@ -204,27 +313,20 @@
     `;
   }
 
-  // Segmented origami bamboo branch SVG
   function branchSvg(mirror) {
     const inner = `
-      <!-- soft sage/amber paper wash behind branch -->
       <ellipse cx="106" cy="40" rx="88" ry="26" fill="#a2b17f" fill-opacity="0.09"/>
-      <!-- main segmented bamboo stalk extending from edge -->
       <polygon points="0,36 52,32 52,38 0,43" fill="#a2b17f"/>
       <polygon points="0,43 52,38 52,41 0,46" fill="#778c56"/>
       <polygon points="52,32 108,29 108,35 52,38" fill="#b2c290"/>
       <polygon points="52,38 108,35 108,38 52,41" fill="#7c915b"/>
       <polygon points="108,29 162,31 162,36 108,35" fill="#b9c998"/>
       <polygon points="108,35 162,36 162,38 108,38" fill="#829660"/>
-      <!-- crisp node joints -->
       <line x1="52" y1="30.5" x2="52" y2="42" stroke="#2f4519" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.68"/>
       <line x1="108" y1="27.5" x2="108" y2="39" stroke="#2f4519" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.65"/>
       <line x1="162" y1="30" x2="162" y2="38.5" stroke="#2f4519" stroke-width="1.1" stroke-linecap="round" stroke-opacity="0.6"/>
-      <!-- thin outer twig extending past node -->
       <polyline points="162,34 186,28 198,25" stroke="#4f6238" stroke-width="1.2" stroke-linecap="round" fill="none" stroke-opacity="0.72"/>
-      <!-- secondary fine twig down-left -->
       <polyline points="52,36 74,50 86,58" stroke="#4f6238" stroke-width="1.1" stroke-linecap="round" fill="none" stroke-opacity="0.68"/>
-      <!-- clustered folded origami bamboo leaves -->
       ${bambooLeaf(48, 34, -46, 36, false)}
       ${bambooLeaf(53, 33, -18, 28, true)}
       ${bambooLeaf(74, 50, 26, 34, false)}
@@ -235,7 +337,6 @@
       ${bambooLeaf(162, 36, 32, 30, true)}
       ${bambooLeaf(186, 28, -22, 32, false)}
       ${bambooLeaf(192, 26, 14, 24, true)}
-      <!-- tiny crisp edge stroke on stalk -->
       <polyline points="0,36 52,32 108,29 162,31" fill="none" stroke="#2f4519" stroke-opacity="0.48" stroke-width="0.65"/>
       <polyline points="0,46 52,41 108,38 162,38" fill="none" stroke="#2f4519" stroke-opacity="0.48" stroke-width="0.65"/>
     `;
@@ -246,7 +347,6 @@
     `;
   }
 
-  // Mount branches
   const branchA = document.createElement("div");
   branchA.className = "origami-branch branch-a";
   branchA.innerHTML = branchSvg(false);
@@ -256,6 +356,14 @@
   branchB.className = fullMode ? "origami-branch branch-b from-right" : "origami-branch branch-b";
   branchB.innerHTML = branchSvg(fullMode);
   lane.appendChild(branchB);
+
+  // Floating "z" sleep notes above each branch
+  ["zs-a", "zs-b"].forEach((cls) => {
+    const zs = document.createElement("div");
+    zs.className = `sleep-zs ${cls}`;
+    zs.innerHTML = '<span class="z1">z</span><span class="z2">z</span><span class="z3">Z</span>';
+    lane.appendChild(zs);
+  });
 
   // Falling folded bamboo leaves
   const leaves = fullMode
