@@ -40,10 +40,6 @@
       margin: -25px 0 0 -30px;
       will-change: transform;
     }
-    .moth-sprite.warm {
-      filter: drop-shadow(0 0 8px rgba(248, 218, 120, 0.80))
-              drop-shadow(0 0 18px rgba(255, 244, 200, 0.58));
-    }
     .moth-wings {
       transform-origin: 29px 27px;
       animation: crane-flap-glide 1.35s ease-in-out infinite alternate;
@@ -51,7 +47,6 @@
     .moth-wing-ghost {
       transform-origin: 29px 27px;
       animation: crane-flap-ghost 1.35s ease-in-out infinite alternate-reverse;
-      filter: blur(1.6px);
     }
     .moth-sprite.is-hover .moth-wings {
       animation-duration: 0.95s;
@@ -142,7 +137,7 @@
 
   let width = 240;
   let height = window.innerHeight;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = 1; // Keep backing store light for Safari GPU memory
 
   function resize() {
     width = fullMode
@@ -512,13 +507,14 @@
     ctx.stroke();
     ctx.restore();
 
-    // Soft ambient paper glow halo
-    const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 2.0);
-    halo.addColorStop(0, `rgba(${r}, ${g}, ${bl}, ${0.24 + b.glow * 0.26})`);
-    halo.addColorStop(1, `rgba(${r}, ${g}, ${bl}, 0)`);
-    ctx.fillStyle = halo;
+    // Soft ambient paper glow halo (lightweight layered circles instead of per-frame gradient)
+    ctx.fillStyle = `rgba(${r}, ${g}, ${bl}, ${0.09 + b.glow * 0.09})`;
     ctx.beginPath();
-    ctx.arc(0, 0, s * 2.0, 0, Math.PI * 2);
+    ctx.arc(0, 0, s * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `rgba(${r}, ${g}, ${bl}, ${0.14 + b.glow * 0.12})`;
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 1.25, 0, Math.PI * 2);
     ctx.fill();
 
     // Outer layer: crisp folded pointed origami petals (2 facets each + fold crease)
@@ -902,12 +898,13 @@
         continue;
       }
       const rad = s.r * (0.4 + 0.6 * s.life);
-      const grad = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, rad * 2.5);
-      grad.addColorStop(0, `rgba(${s.rgb[0]}, ${s.rgb[1]}, ${s.rgb[2]}, ${s.life * 0.85})`);
-      grad.addColorStop(1, `rgba(${s.rgb[0]}, ${s.rgb[1]}, ${s.rgb[2]}, 0)`);
-      ctx.fillStyle = grad;
+      ctx.fillStyle = `rgba(${s.rgb[0]}, ${s.rgb[1]}, ${s.rgb[2]}, ${s.life * 0.22})`;
       ctx.beginPath();
-      ctx.arc(s.x, s.y, rad * 2.5, 0, Math.PI * 2);
+      ctx.arc(s.x, s.y, rad * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(${s.rgb[0]}, ${s.rgb[1]}, ${s.rgb[2]}, ${s.life * 0.78})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, rad, 0, Math.PI * 2);
       ctx.fill();
     }
 
