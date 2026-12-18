@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>notes &amp; field guides — index</title>
+  <style>
+    :root {
+      --cursor: #5b2c92;
+      --bg-main: #ffffff;
+      --fg-main: #000000;
+      --border: #ab95b0;
+      --bg-shadow-subtle: #cccde0;
+      --fg-shadow-subtle: #4e506a;
+      --bg-neutral: #b9bcce;
+      --fg-neutral: #3f414b;
+      --bg-shadow-intense: #b0a5dc;
+      --fg-shadow-intense: #493a88;
+      --bg-accent-primary: #dfc1d2;
+      --fg-accent-primary: #68203b;
+      --bg-accent-secondary: #a2b17f;
+      --fg-accent-secondary: #2f4519;
+      --fg-red: #a01010;
+      --fg-green: #106710;
+      --fg-yellow: #60400f;
+      --fg-blue: #103077;
+      --fg-magenta: #700d50;
+      --fg-cyan: #005355;
+      --bg-red: #e0b3cf;
+      --bg-green: #9ad4d1;
+      --bg-yellow: #d6c0aa;
+      --bg-blue: #bcd0ff;
+      --bg-magenta: #d6c2ef;
+      --bg-cyan: #a7d7ee;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 36px 24px 72px;
+      background: var(--bg-main);
+      color: var(--fg-main);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    ::selection {
+      background: var(--bg-shadow-intense);
+      color: var(--fg-main);
+    }
+
+    .page {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .mark {
+      display: inline-grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--fg-main);
+      background: var(--bg-shadow-subtle);
+      color: var(--cursor);
+      font-weight: 700;
+      font-size: 18px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .site-name {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      text-transform: lowercase;
+    }
+
+    .site-desc {
+      color: var(--fg-shadow-subtle);
+      font-size: 12.5px;
+    }
+
+    nav {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+      font-size: 13px;
+    }
+
+    nav .col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    nav .col-title {
+      font-weight: 700;
+      color: var(--fg-shadow-subtle);
+      text-transform: lowercase;
+      margin-bottom: 2px;
+    }
+
+    a {
+      color: var(--cursor);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+
+    a:hover {
+      background: var(--bg-accent-primary);
+      color: var(--fg-accent-primary);
+      text-decoration: none;
+    }
+
+    nav a.active {
+      font-weight: 700;
+      color: var(--fg-accent-primary);
+      background: var(--bg-accent-primary);
+      text-decoration: none;
+      padding: 0 4px;
+      align-self: flex-start;
+    }
+
+    main h1 {
+      font-size: 22px;
+      line-height: 1.3;
+      margin: 0 0 10px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .lead {
+      margin: 0 0 26px;
+      color: var(--fg-neutral);
+      max-width: 62ch;
+    }
+
+    h2 {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: lowercase;
+      margin: 28px 0 10px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+      color: var(--fg-shadow-subtle);
+    }
+
+    .entry-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--border);
+    }
+
+    .entry-list li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 16px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .entry-list li:last-child {
+      border-bottom: none;
+    }
+
+    .entry-title {
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    .entry-desc {
+      width: 100%;
+      color: var(--fg-neutral);
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .entry-meta {
+      font-size: 12px;
+      color: var(--fg-shadow-subtle);
+      white-space: nowrap;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg-blue);
+      color: var(--fg-blue);
+      border: 1px solid var(--fg-blue);
+      margin-left: 6px;
+      vertical-align: 1px;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+      font-size: 12px;
+      color: var(--fg-shadow-subtle);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 20px 14px 48px; }
+      nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="mark" href="index.html" aria-label="notes home">ac</a>
+      <div>
+        <div class="site-name">notes &amp; field guides</div>
+      </div>
+    </header>
+
+    <nav aria-label="Site directory">
+      <div class="col">
+        <span class="col-title">pages</span>
+        <a class="active" href="index.html">home</a>
+        <a href="macos-accent-colors.html">macos accent colors</a>
+      </div>
+      <div class="col">
+        <span class="col-title">topics</span>
+        <a href="macos-accent-colors.html#macbook-neo">macbook neo</a>
+        <a href="macos-accent-colors.html#imac">imac</a>
+        <a href="macos-accent-colors.html#standard">standard</a>
+      </div>
+      <div class="col">
+        <span class="col-title">reference</span>
+        <a href="macos-accent-colors.html#apca">apca contrast</a>
+        <a href="macos-accent-colors.html#terminal">terminal commands</a>
+      </div>
+    </nav>
+
+    <main>
+      <h1>home</h1>
+      <p class="lead">
+        A small personal index of reference pages, guides, and command notes.
+        Currently contains <strong>1 page</strong>.
+      </p>
+
+      <h2>index</h2>
+      <ul class="entry-list">
+        <li>
+          <div>
+            <a class="entry-title" href="macos-accent-colors.html">How to set custom macOS accent colors</a>
+            <span class="tag">guide</span>
+          </div>
+          <span class="entry-meta">2026-12-18</span>
+          <div class="entry-desc">
+            MacBook Neo, iMac, and Standard macOS accent colors with live text &amp; button previews, real macOS 27.3 sRGB values, APCA Lc contrast scores, and standalone Terminal commands.
+          </div>
+        </li>
+      </ul>
+    </main>
+
+    <footer>
+      <span>notes &mdash; 1 page &middot; static html</span>
+      <span><a href="macos-accent-colors.html">open guide &rarr;</a></span>
+    </footer>
+  </div>
+</body>
+</html>
